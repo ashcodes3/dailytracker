@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraTracker — Daily Task & Habit Dashboard</title>
+  <meta name="description" content="An elegant, interactive habit and task tracker to organize your day, visualize monthly progress, and analyze completion trends.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar / Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <span class="brand-name">AuraTracker</span>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="daily">
+          <i data-lucide="check-square"></i>
+          <span>Daily Tracker</span>
+        </button>
+        <button class="nav-item" data-tab="monthly">
+          <i data-lucide="calendar"></i>
+          <span>Monthly Grid</span>
+        </button>
+        <button class="nav-item" data-tab="analytics">
+          <i data-lucide="trending-up"></i>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <i data-lucide="settings"></i>
+          <span>Manage Tasks</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <p>Stay focused, stay consistent.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top header bar -->
+      <header class="top-bar">
+        <div class="header-info">
+          <h1 id="page-title">Daily Checklist</h1>
+          <p id="page-subtitle" class="text-muted">Track your progress for today</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat-card-mini">
+            <span class="stat-value" id="header-completion">0%</span>
+            <span class="stat-label">Today's Progress</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB: Daily Tracker -->
+      <section id="tab-daily" class="tab-content active">
+        <div class="daily-dashboard">
+          <div class="date-selector-wrapper card">
+            <div class="date-navigator">
+              <button class="btn-icon" id="prev-day" title="Previous Day">
+                <i data-lucide="chevron-left"></i>
+              </button>
+              <div class="current-date-display">
+                <i data-lucide="calendar-days"></i>
+                <span id="current-date-text">Friday, June 12, 2026</span>
+                <input type="date" id="hidden-date-picker" class="hidden-picker">
+              </div>
+              <button class="btn-icon" id="next-day" title="Next Day">
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <button class="btn btn-outline" id="jump-today">Today</button>
+          </div>
+
+          <div class="daily-grid">
+            <!-- Habit List -->
+            <div class="habits-card card">
+              <div class="card-header">
+                <h2>Habits & Tasks</h2>
+                <span class="badge" id="tasks-count">0 Tasks</span>
+              </div>
+              <div class="habits-list" id="habits-list-container">
+                <!-- Dynamically generated tasks list -->
+              </div>
+            </div>
+
+            <!-- Focus Stats Card -->
+            <div class="focus-card card">
+              <div class="card-header">
+                <h2>Daily Overview</h2>
+              </div>
+              <div class="progress-showcase">
+                <div class="progress-ring-container">
+                  <svg class="progress-ring" width="160" height="160">
+                    <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="12" fill="transparent" r="68" cx="80" cy="80" />
+                    <circle class="progress-ring-circle" id="progress-circle-bar" stroke="url(#gradient-accent)" stroke-width="12" stroke-linecap="round" fill="transparent" r="68" cx="80" cy="80" />
+                    <defs>
+                      <linearGradient id="gradient-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#8b5cf6" />
+                        <stop offset="100%" stop-color="#3b82f6" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="progress-ring-text">
+                    <span class="percent" id="daily-progress-percent">0%</span>
+                    <span class="label">Completed</span>
+                  </div>
+                </div>
+                <div class="daily-summary-stats">
+                  <div class="stat-row">
+                    <span class="label"><i data-lucide="check-circle" class="text-success"></i> Completed</span>
+                    <span class="value" id="stats-completed-count">0</span>
+                  </div>
+                  <div class="stat-row">
+                    <span class="label"><i data-lucide="circle" class="text-muted"></i> Remaining</span>
+                    <span class="value" id="stats-remaining-count">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Monthly Grid -->
+      <section id="tab-monthly" class="tab-content">
+        <div class="monthly-dashboard card">
+          <div class="card-header-actions">
+            <div>
+              <h2>Monthly Matrix</h2>
+              <p class="text-muted">Click any day to jump to its tracker checklist</p>
+            </div>
+            <div class="month-selector-wrapper">
+              <button class="btn-icon" id="prev-month-grid"><i data-lucide="chevron-left"></i></button>
+              <span id="grid-month-year-label" class="month-label-bold">June 2026</span>
+              <button class="btn-icon" id="next-month-grid"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+
+          <div class="matrix-legend">
+            <span class="legend-text">Incomplete (0%)</span>
+            <div class="legend-cells">
+              <div class="legend-cell level-0"></div>
+              <div class="legend-cell level-1"></div>
+              <div class="legend-cell level-2"></div>
+              <div class="legend-cell level-3"></div>
+              <div class="legend-cell level-4"></div>
+            </div>
+            <span class="legend-text">Complete (100%)</span>
+          </div>
+
+          <div class="monthly-grid-container">
+            <div class="weekday-headers">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="days-grid" id="days-grid-container">
+              <!-- Dynamically populated monthly grid items -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Analytics Graph -->
+      <section id="tab-analytics" class="tab-content">
+        <div class="analytics-dashboard">
+          <div class="filters-card card">
+            <div class="filter-controls">
+              <div class="control-group">
+                <label for="analytics-month-select">Select Month</label>
+                <select id="analytics-month-select" class="custom-select">
+                  <!-- Generated dynamically -->
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="analytics-habit-select">Select Task / Habit</label>
+                <select id="analytics-habit-select" class="custom-select">
+                  <!-- Generated dynamically -->
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card card">
+            <div class="chart-header">
+              <div>
+                <h2 id="chart-title-text">Habit Consistency Trend</h2>
+                <p class="text-muted" id="chart-subtitle-text">Tracking progress for the selected month</p>
+              </div>
+              <div class="trend-badge" id="trend-summary-badge">
+                <i data-lucide="award"></i>
+                <span id="trend-percentage">0% consistency</span>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="analyticsLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Settings / Manage Tasks -->
+      <section id="tab-settings" class="tab-content">
+        <div class="settings-grid">
+          <!-- Add Habit Form -->
+          <div class="add-habit-card card">
+            <div class="card-header">
+              <h2>Add New Habit</h2>
+            </div>
+            <form id="add-habit-form" class="custom-form">
+              <div class="form-group">
+                <label for="habit-name-input">Habit Name</label>
+                <input type="text" id="habit-name-input" placeholder="e.g., Read for 30 mins" required autocomplete="off">
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Add Task</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Manage Habits List -->
+          <div class="manage-habits-card card">
+            <div class="card-header">
+              <h2>Manage Active Habits</h2>
+              <p class="text-muted">Disable, edit or remove habits</p>
+            </div>
+            <div class="manage-habits-list" id="manage-habits-container">
+              <!-- Dynamically populated habits with edit / delete controls -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
